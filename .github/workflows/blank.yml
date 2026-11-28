@@ -8,21 +8,32 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
           java-version: '17'
+
       - uses: gradle/actions/setup-gradle@v3
         with:
           gradle-version: '8.5'
           cache-disabled: true
-      - name: Unpack & Build Debug APK
+
+      - name: Unzip & Build Debug APK
         run: |
-          unzip -o FloatingDpadApp*.zip
-          cd FloatingDpadApp
+          mkdir -p work
+          unzip -o LitePdfReader_src.zip -d work
+          echo "解压结果："; ls -la work
+          PROJ=$(dirname "$(find work -maxdepth 3 -name settings.gradle | head -1)")
+          echo "工程根目录：$PROJ"
+          cd "$PROJ"
           echo "sdk.dir=$ANDROID_HOME" > local.properties
-          gradle assembleDebug --no-daemon
+          if [ -f gradlew ]; then chmod +x gradlew; ./gradlew assembleDebug --no-daemon;
+          else gradle assembleDebug --no-daemon; fi
+
       - uses: actions/upload-artifact@v4
         with:
-          name: 悬浮遥控键-APK
-          path: "**/app/build/outputs/apk/debug/*.apk"
+          name: LitePdfReader-APK
+          path: |
+            work/**/app/build/outputs/apk/debug/*.apk
+            work/**/build/outputs/apk/debug/*.apk
